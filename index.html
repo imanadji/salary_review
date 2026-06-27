@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Review & Wage Adjustment App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#dbe3ee',
+                            200: '#bdcbdc',
+                            300: '#90aabf',
+                            400: '#5f839f',
+                            500: '#3e6382',
+                            600: '#2f4f6b',
+                            700: '#274158',
+                            800: '#23384a',
+                            900: '#152230',
+                            950: '#0d1620',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar for seamless premium feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Ruang untuk Fixed Header */
+        body {
+            padding-top: 110px;
+        }
+
+        /* Print layout optimizations style */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 11px !important;
+                padding-top: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+
+        /* Styling untuk input transparan di header */
+        .header-input {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0;
+            outline: none;
+            width: auto;
+        }
+        .header-input:focus {
+            box-shadow: 0 1px 0 0 currentColor;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- ============================================== -->
+    <!-- GATE SECURITY: PASSWORD LOGIN OVERLAY -->
+    <!-- ============================================== -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-navy-950 px-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 sm:p-8 space-y-6 text-slate-800 border border-slate-200">
+            <!-- Logo Area -->
+            <div class="text-center space-y-3">
+                <div class="inline-flex bg-sky-500 text-white p-4 rounded-full shadow-lg items-center justify-center mb-1 mx-auto">
+                    <i class="fa-solid fa-shield-halved text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-navy-900 tracking-tight">SALARY REVIEW TOOL</h2>
+                <p class="text-slate-500 text-xs">Sistem Perencanaan & Penyesuaian Upah</p>
+            </div>
+
+            <!-- Password Form -->
+            <div class="space-y-4 pt-2">
+                <div class="space-y-1">
+                    <label class="block text-xs text-slate-500 font-bold uppercase tracking-wider">Akses Terenkripsi</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="login-password-input" placeholder="Masukkan password ..." 
+                            class="pl-9 pr-4 py-3 w-full bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono"
+                            onkeydown="if(event.key === 'Enter') checkPassword()">
+                    </div>
+                </div>
+                
+                <!-- Dynamic Hint -->
+                <div class="p-3.5 bg-sky-50 border border-sky-100 rounded-xl flex items-start space-x-2.5">
+                    <span class="text-sky-600 text-sm mt-0.5"><i class="fa-solid fa-circle-info"></i></span>
+                    <p class="text-[11px] text-sky-800 leading-relaxed">
+                        Sistem menggunakan enkripsi. Designed by Iman NB
+                    </p>
+                </div>
+
+                <button onclick="checkPassword()" class="w-full bg-navy-900 hover:bg-navy-800 text-white py-3 rounded-xl text-xs font-bold shadow-lg shadow-navy-900/20 transition-all flex items-center justify-center space-x-2">
+                    <span>Masuk ke Dashboard</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </div>
+            <div class="text-center text-[10px] text-slate-400 font-mono">
+                Corporate Governance HR Platform &bull; Secure Session
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVIGATION & TOP BAR (PENYEMPURNAAN 1: FIXED TOP) -->
+    <header class="bg-navy-900 text-white shadow-xl no-print fixed top-0 left-0 w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Branding -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-sky-500 text-white p-2.5 rounded-lg shadow-lg flex items-center justify-center">
+                        <i class="fa-solid fa-coins text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold tracking-tight block">SALARY REVIEW TOOL</span>
+                        <!-- PENYEMPURNAAN 1: TAHUN PERIODE EDITABLE -->
+                        <div class="text-xs text-sky-400 font-mono flex items-center">
+                            <span>Designed by Iman N Bajuasijadji -</span>
+                            <input type="number" id="app-year-input" value="2025" class="header-input w-14 ml-1 text-sky-400" title="Klik untuk ubah tahun periode" oninput="saveAllAppState(false)">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick stats info -->
+                <div class="hidden md:flex items-center space-x-6 text-sm">
+                    <!-- PENYEMPURNAAN 2: UMP EDITABLE (TAHUN & NILAI) -->
+                    <div class="border-r border-navy-800 pr-6 text-right">
+                        <span class="text-slate-400 block text-[10px] font-bold uppercase tracking-tight">
+                            UMP ACUAN <input type="number" id="ump-year-input" value="2025" class="header-input w-10 text-slate-400 text-right" title="Ubah tahun acuan" oninput="saveAllAppState(false)">
+                        </span>
+                        <div class="flex items-center justify-end font-mono text-emerald-400 font-semibold">
+                            <span class="mr-1">Rp</span>
+                            <input type="number" id="ump-value-input" value="5103517" class="header-input w-24 text-right text-emerald-400" oninput="updateCalculationAndTables(); saveAllAppState(false);" title="Klik untuk ubah nilai UMP acuan">
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-xs uppercase font-bold text-[10px]">TOTAL DATABASE</span>
+                        <span class="font-mono text-sky-400 font-semibold" id="topbar-total-emp">0 Karyawan</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Sub-Navigation -->
+        <div class="bg-navy-950 border-t border-navy-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-1 sm:space-x-2 py-2 overflow-x-auto" aria-label="Tabs">
+                    <button onclick="switchPage('page1')" id="tab-page1" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 bg-navy-800 text-white shadow-inner">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>Page 1: Regulasi & Teori</span>
+                    </button>
+                    <button onclick="switchPage('page2')" id="tab-page2" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 text-slate-300 hover:bg-navy-900 hover:text-white">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Page 2: Simulasi Base Salary & Sundulan</span>
+                    </button>
+                    <button onclick="switchPage('page3')" id="tab-page3" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 text-slate-300 hover:bg-navy-900 hover:text-white">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Page 3: Multi-Variabel & Budget</span>
+                    </button>
+                    <button onclick="switchPage('page4')" id="tab-page4" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 text-slate-300 hover:bg-navy-900 hover:text-white">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Page 4: Laporan Final & Cetak</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-28 right-4 z-50 flex flex-col space-y-2 no-print"></div>
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 print-container">
+        
+        <!-- ============================================== -->
+        <!-- PAGE 1: TEORI & REGULASI PENYESUAIAN UPAH -->
+        <!-- ============================================== -->
+        <section id="page-page1" class="page-section space-y-8">
+            <div class="bg-gradient-to-r from-navy-900 to-navy-800 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-navy-700 rounded-full opacity-20 blur-xl"></div>
+                <div class="relative z-10 max-w-4xl">
+                    <span class="bg-sky-500/20 text-sky-300 text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full border border-sky-500/30">Edu-Class & Regulasi</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Pemahaman Dasar & Kerangka Regulasi Salary Review</h1>
+                    <p class="mt-4 text-slate-300 leading-relaxed text-base sm:text-lg">
+                        Salary review bukan sekadar penyesuaian nominal, melainkan instrumen vital dalam menjaga daya beli karyawan (COLA/proteksi inflasi) sekaligus memberikan penghargaan nyata atas kontribusi terhadap pertumbuhan ekonomi. Regulasi di Indonesia mengatur batas bawah normatif secara ketat, sementara perusahaan memiliki ruang manajemen upah yang multidimensi.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid Teori -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Card 1: COLA & Inflasi -->
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-fire-flame-curved"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-navy-900 mb-2">COLA (Cost of Living Adjustment)</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Mekanisme perlindungan nilai riil upah agar daya beli karyawan tidak tergerus oleh inflasi. Penyesuaian upah minimal setara tingkat inflasi ditujukan untuk menjaga standar kelayakan hidup dasar karyawan.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <span class="text-[10px] text-slate-500 font-mono block">FILOSOFI PROTEKSI</span>
+                        <span class="text-xs font-semibold text-slate-700">Menjaga Daya Beli Tetap Stabil</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: PDB & PE -->
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-navy-900 mb-2">PDB & Pertumbuhan Ekonomi</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Produk Domestik Bruto (PDB) mencerminkan ukuran kue ekonomi. Pertumbuhan Ekonomi (PE) menjadi landasan utama pemberian kenaikan upah riil (*real wage increase*) yang merefleksikan peningkatan produktivitas nasional.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <span class="text-[10px] text-slate-500 font-mono block">FORMULA DASAR PE</span>
+                        <span class="text-xs font-semibold text-slate-700 font-mono">PE (%) = (PDB_t - PDB_t-1) / PDB_t-1 * 100%</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Variabel Multidimensi -->
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-navy-900 mb-2">Penyesuaian Multidimensi</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Regulasi menetapkan koridor Upah Minimum bagi pekerja &lt; 1 tahun. Di atas batas itu, perusahaan wajib merancang kompensasi berbasis kinerja (*Pay for Performance*), masa kerja (*Tenure*), serta kompetensi jabatan.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 flex justify-between items-center">
+                        <span class="text-[10px] text-slate-500 font-mono">STRATEGI HR</span>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Skala Upah Proporsional</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rumusan Resmi & Kalkulator Interaktif -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="border-b border-slate-100 bg-slate-50 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-6 bg-sky-500 rounded-full"></div>
+                        <h2 class="text-lg font-bold text-navy-900">Formula Penyesuaian Upah Berdasarkan Regulasi Indonesia</h2>
+                    </div>
+                    <span class="text-xs font-mono bg-sky-100 text-sky-800 px-3 py-1 rounded-full font-bold">Rujukan PP No. 51 / PP No. 49 & Permenaker Terbaru</span>
+                </div>
+                
+                <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <!-- Penjelasan Formula & Teori -->
+                    <div class="space-y-4">
+                        <div class="bg-navy-900 text-sky-300 p-6 rounded-xl font-mono text-center shadow-inner relative">
+                            <span class="absolute top-2 left-3 text-[10px] text-navy-400 font-bold tracking-widest">RUMUS FORMAL</span>
+                            <div class="text-lg sm:text-xl font-bold py-4">
+                                Kenaikan Upah (%) = Inflasi + ( &alpha; &times; PE )
+                            </div>
+                        </div>
+                        <div class="space-y-3 text-sm text-slate-600">
+                            <div class="flex items-start space-x-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs shrink-0 text-slate-700">1</span>
+                                <p><strong>Inflasi:</strong> Mengukur persentase kenaikan harga barang konsumsi umum (proteksi daya beli minimum karyawan).</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs shrink-0 text-slate-700">2</span>
+                                <p><strong>&alpha; (Alpha):</strong> Variabel indeks kontribusi ketenagakerjaan terhadap pertumbuhan ekonomi daerah, biasanya berkisar antara <strong>0.50 s.d 0.90</strong>.</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs shrink-0 text-slate-700">3</span>
+                                <p><strong>PE (Pertumbuhan Ekonomi):</strong> Peningkatan output riil ekonomi wilayah yang menjadi pendorong utama apresiasi nilai upah pekerja.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulator Kalkulator -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-4">
+                        <h4 class="font-bold text-navy-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-calculator text-sky-500"></i>
+                            <span>Simulator Kenaikan Upah Pokok Regulasi</span>
+                        </h4>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-bold mb-1">INFLASI (%)</label>
+                                <input type="number" id="sim-inflasi" value="2.72" step="0.01" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" oninput="runSimKalkulator()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-bold mb-1">PERTUMBUHAN EKONOMI (PE %)</label>
+                                <input type="number" id="sim-pe" value="5.23" step="0.01" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" oninput="runSimKalkulator()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-bold mb-1">NILAI &alpha; (0.50 - 0.90)</label>
+                                <input type="number" id="sim-alpha" value="0.60" min="0.5" max="0.9" step="0.05" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" oninput="runSimKalkulator()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-bold mb-1">UPAH SEKARANG (IDR)</label>
+                                <input type="number" id="sim-upah" value="5000000" step="50000" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" oninput="runSimKalkulator()">
+                            </div>
+                        </div>
+
+                        <!-- Hasil Kalkulator -->
+                        <div class="pt-4 border-t border-slate-200 grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-white p-3 rounded-lg border border-slate-150">
+                                <span class="block text-[10px] text-slate-500 font-bold">TOTAL % KENAIKAN</span>
+                                <span class="text-lg font-black text-sky-600 font-mono" id="sim-res-pct">5.86%</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-slate-150">
+                                <span class="block text-[10px] text-slate-500 font-bold">NOMINAL NAIK</span>
+                                <span class="text-lg font-black text-emerald-600 font-mono" id="sim-res-nom">Rp 292.900</span>
+                            </div>
+                        </div>
+                        <div class="bg-navy-900 text-slate-300 p-3 rounded-lg text-xs font-mono text-center">
+                            Proyeksi Upah Baru: <span class="text-emerald-400 font-bold" id="sim-res-baru">Rp 5.292.900</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variabel Diluar Base Salary (Framework Multidimensi) -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-md">
+                <h3 class="text-xl font-bold text-navy-900 mb-6 flex items-center space-x-3">
+                    <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                    <span>Mengapa Penyesuaian Upah Melibatkan Variabel Lain?</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-4 text-sm text-slate-600">
+                        <p class="leading-relaxed">
+                            Menaikkan <strong>Upah Pokok (Base Salary)</strong> saja secara datar dapat memicu fenomena <em>Wage Compression</em> (himpitan upah), di mana pekerja baru dengan kompetensi standar menerima upah yang hampir menyamai pekerja senior yang berkinerja tinggi.
+                        </p>
+                        <p class="leading-relaxed">
+                            Oleh karena itu, sistem kompensasi modern membagi porsi kenaikan ke dalam beberapa variabel strategis:
+                        </p>
+                        <ul class="space-y-2.5 pl-4 list-disc text-slate-700">
+                            <li><strong class="text-navy-900">Merit Increase:</strong> Kenaikan yang didasarkan pada hasil penilaian kinerja tahunan (*Performance Appraisal*). Berkinerja tinggi mendapat porsi lebih besar.</li>
+                            <li><strong class="text-navy-900">Masa Kerja (Tenure):</strong> Penghargaan loyalitas serta pertumbuhan keahlian akumulatif dari waktu ke waktu di perusahaan.</li>
+                            <li><strong class="text-navy-900">Tunjangan Jabatan:</strong> Kompensasi atas tingkat kompleksitas, tanggung jawab, dan risiko kepemimpinan dari level struktur organisasi.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col items-center justify-center">
+                        <span class="text-xs font-bold text-slate-400 mb-4 tracking-widest">SISTEM BALANCED COMPENSATION</span>
+                        <!-- Custom Modern Representation Box -->
+                        <div class="w-full max-w-sm space-y-3">
+                            <div class="p-3 bg-white rounded-xl shadow-sm border border-slate-150 flex items-center space-x-3">
+                                <span class="p-2 bg-sky-100 text-sky-600 rounded-lg"><i class="fa-solid fa-scale-balanced"></i></span>
+                                <div class="flex-grow">
+                                    <span class="text-xs font-extrabold text-slate-700 block">Base Salary</span>
+                                    <span class="text-[10px] text-slate-400">Proteksi Regulasi & Inflasi</span>
+                                </div>
+                                <span class="text-xs font-bold font-mono text-sky-600">60% - 70%</span>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl shadow-sm border border-slate-150 flex items-center space-x-3">
+                                <span class="p-2 bg-emerald-100 text-emerald-600 rounded-lg"><i class="fa-solid fa-trophy"></i></span>
+                                <div class="flex-grow">
+                                    <span class="text-xs font-extrabold text-slate-700 block">Performance & Merit</span>
+                                    <span class="text-[10px] text-slate-400">Motivasi & Produktivitas</span>
+                                </div>
+                                <span class="text-xs font-bold font-mono text-emerald-600">15% - 20%</span>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl shadow-sm border border-slate-150 flex items-center space-x-3">
+                                <span class="p-2 bg-indigo-100 text-indigo-600 rounded-lg"><i class="fa-solid fa-award"></i></span>
+                                <div class="flex-grow">
+                                    <span class="text-xs font-extrabold text-slate-700 block">Tenure & Jabatan</span>
+                                    <span class="text-[10px] text-slate-400">Loyalitas & Struktur Organisasi</span>
+                                </div>
+                                <span class="text-xs font-bold font-mono text-indigo-600">10% - 15%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 2: SIMULASI INPUT KARYAWAN & SUNDULAN -->
+        <!-- ============================================== -->
+        <section id="page-page2" class="page-section hidden space-y-6">
+            <!-- Header Konfigurasi Global & Metode Kenaikan -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="space-y-1">
+                        <h2 class="text-2xl font-bold text-navy-900 flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-users"></i></span>
+                            <span>Simulasi Kenaikan Base Salary</span>
+                        </h2>
+                        <p class="text-sm text-slate-500">
+                            Kelola data karyawan dan tentukan metode perhitungan kebijakan upah pokok (*Base Salary*).
+                        </p>
+                    </div>
+                    
+                    <!-- Toggle Metode -->
+                    <div class="bg-slate-100 p-1.5 rounded-xl border border-slate-200 flex space-x-1 w-full lg:w-auto">
+                        <button onclick="setBaseMethod('flat')" id="btn-method-flat" class="flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-2 bg-white text-navy-900 shadow-sm">
+                            <i class="fa-solid fa-grip"></i>
+                            <span>Flat Percentage</span>
+                        </button>
+                        <button onclick="setBaseMethod('sundulan')" id="btn-method-sundulan" class="flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-2 text-slate-500 hover:text-navy-900">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Sundulan Regresi (Y=AX+C)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Detail Panel untuk Metode Sundulan Regresi -->
+                <div id="sundulan-panel" class="mt-6 p-4 bg-sky-50 border border-sky-100 rounded-xl hidden grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                    <div class="md:col-span-2">
+                        <h4 class="font-bold text-sky-950 text-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Konfigurasi Regresi Linier Sundulan</span>
+                        </h4>
+                        <p class="text-xs text-sky-800 mt-1 leading-relaxed">
+                            Menerapkan formula regresi linier di mana tingkat kenaikan dipetakan di antara rentang batas upah terendah (URL) s.d batas tertinggi (UTL). Semakin tinggi upah lama, semakin mengecil persentase kenaikan pokoknya secara proporsional.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 md:col-span-2">
+                        <div>
+                            <label class="block text-[10px] text-sky-700 font-bold mb-1">KENAIKAN URL / MIN (P %)</label>
+                            <input type="number" id="sundulan-p" value="8.00" step="0.1" class="w-full bg-white border border-sky-200 rounded-lg p-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-sky-500" oninput="updateCalculationAndTables()">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-sky-700 font-bold mb-1">KENAIKAN UTL / MAX (Q %)</label>
+                            <input type="number" id="sundulan-q" value="3.00" step="0.1" class="w-full bg-white border border-sky-200 rounded-lg p-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-sky-500" oninput="updateCalculationAndTables()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Panel untuk Flat Method -->
+                <div id="flat-panel" class="mt-6 p-4 bg-slate-50 border border-slate-150 rounded-xl grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                    <div class="md:col-span-3">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-circle-info text-slate-500"></i>
+                            <span>Kebijakan Kenaikan Flat</span>
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Semua karyawan mendapatkan persentase kenaikan upah pokok yang seragam (biasanya disesuaikan dengan inflasi regional atau kebijakan anggaran direksi).
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-500 font-bold mb-1">% KENAIKAN FLAT</label>
+                        <div class="relative">
+                            <input type="number" id="flat-percent-val" value="6.50" step="0.05" class="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" oninput="updateCalculationAndTables()">
+                            <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Tabel Karyawan -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="relative max-w-xs w-full">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
+                        <input type="text" id="emp-search" placeholder="Cari karyawan..." class="pl-9 pr-4 py-1.5 w-full bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-sky-500" oninput="filterEmployeeTable()">
+                    </div>
+                    
+                    <div class="flex items-center flex-wrap gap-2">
+                        <!-- FITUR DATA SAMPLE (TAMPIL HANYA BILA DIMINTA) -->
+                        <button onclick="loadSampleData()" class="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm" title="Akses 25 Data Karyawan Bawaan">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span>Akses Data Sample</span>
+                        </button>
+                        
+                        <button onclick="openAddEmployeeModal()" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Tambah Karyawan</span>
+                        </button>
+                        
+                        <!-- FITUR RESET DATA (MENGHAPUS TAMPILAN DATA ACTIVE / MENJADI KOSONG) -->
+                        <button onclick="resetEmployeeData()" class="bg-slate-100 hover:bg-slate-200 text-rose-600 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-1.5 border border-slate-200" title="Kosongkan Tampilan Data">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Reset Data</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-[11px] font-bold tracking-wider border-b border-slate-150 uppercase">
+                                <th class="p-4 w-12 text-center">ID</th>
+                                <th class="p-4">Nama Lengkap</th>
+                                <th class="p-4">Jabatan / Level</th>
+                                <th class="p-4 text-right">Upah Lama (IDR)</th>
+                                <th class="p-4 text-center w-36">% Kenaikan Pokok</th>
+                                <th class="p-4 text-right">Nominal Naik</th>
+                                <th class="p-4 text-right">Upah Pokok Baru</th>
+                                <th class="p-4 text-center w-20">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emp-table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                            <!-- JS populated rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 3: MULTI-VARIABEL & BUDGET BUDGET -->
+        <!-- ============================================== -->
+        <section id="page-page3" class="page-section hidden space-y-6">
+            <!-- Alert Section for UMP violations -->
+            <div id="ump-alert-container" class="hidden">
+                <div class="bg-red-50 border-l-4 border-red-500 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
+                    <div class="flex items-start space-x-3">
+                        <div class="p-2 bg-red-100 rounded-lg text-red-600 text-lg shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-red-900 text-sm">SISTEM ALERT: Pelanggaran Upah Minimum</h4>
+                            <p class="text-xs text-red-700 mt-1">
+                                Terdeteksi ada karyawan yang penyesuaian upah pokok barunya berada di bawah nilai normatif. Anda wajib merevisi upah mereka.
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="topUpAllToUMP()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition-all flex items-center space-x-2 shrink-0">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Koreksi Semua ke UMP</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- EXPLICIT SAVE ACTION BANNER (PAGE 3 & 4 INSTRUCTION) -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2.5 bg-emerald-100 text-emerald-600 rounded-lg text-lg"><i class="fa-solid fa-floppy-disk"></i></span>
+                    <div>
+                        <h4 class="font-bold text-navy-950 text-sm">Simpan Parameter & Hasil Simulasi Gaji</h4>
+                        <p class="text-xs text-slate-500">Amankan seluruh persentase merit, masa kerja, budget scale, dan nominal tunjangan jabatan secara permanen.</p>
+                    </div>
+                </div>
+                <button onclick="saveAllAppState(true)" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Simpan ke Storage</span>
+                </button>
+            </div>
+
+            <!-- PENYEMPURNAAN 2 & 3: GRID KONTROL MANUAL -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                 <!-- Checklist Variabel & Tenure Manual -->
+                 <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4">
+                    <h3 class="font-bold text-navy-900 text-base flex items-center space-x-2">
+                        <span class="w-2.5 h-5 bg-sky-500 rounded-full"></span>
+                        <span>Konfigurasi Variabel & Masa Kerja</span>
+                    </h3>
+                    
+                    <div class="space-y-2.5 pt-2">
+                        <label class="flex items-center space-x-3 p-3 bg-slate-50 border border-slate-150 rounded-xl cursor-pointer">
+                            <input type="checkbox" id="var-base-check" checked class="w-4 h-4 text-sky-600" onchange="updateCalculationAndTables()">
+                            <span class="text-xs font-bold text-navy-950">Kenaikan Base Salary (Regulasi)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-slate-50 border border-slate-150 rounded-xl cursor-pointer">
+                            <input type="checkbox" id="var-merit-check" checked class="w-4 h-4 text-sky-600" onchange="updateCalculationAndTables()">
+                            <span class="text-xs font-bold text-navy-950">Merit Increase (Performance Appraisal)</span>
+                        </label>
+                        
+                        <div class="p-3 bg-indigo-50 border border-indigo-100 rounded-xl space-y-3">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="var-tenure-check" checked class="w-4 h-4 text-indigo-600" onchange="updateCalculationAndTables()">
+                                <span class="text-xs font-bold text-indigo-950">Kenaikan Masa Kerja (Tenure)</span>
+                            </label>
+                            <!-- PENYEMPURNAAN 2: INPUT TENURE MANUAL -->
+                            <div class="flex items-center space-x-2 pl-7">
+                                <label class="text-[10px] font-bold text-indigo-700 whitespace-nowrap uppercase">NILAI / TAHUN (IDR):</label>
+                                <input type="number" id="tenure-manual-val" value="10000" class="w-full bg-white border border-indigo-200 rounded p-1.5 font-mono text-xs font-bold focus:ring-1 focus:ring-indigo-500" oninput="updateCalculationAndTables()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PENYEMPURNAAN 3: INPUT TUNJANGAN JABATAN MANUAL -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4">
+                    <h3 class="font-bold text-navy-900 text-base flex items-center space-x-2">
+                        <span class="w-2.5 h-5 bg-emerald-500 rounded-full"></span>
+                        <span>Manajemen Tunjangan Jabatan Manual</span>
+                    </h3>
+                    <div class="flex items-center space-x-3 mb-2">
+                        <input type="checkbox" id="var-allowance-check" checked class="w-4 h-4 text-emerald-600" onchange="updateCalculationAndTables()">
+                        <span class="text-xs font-bold text-slate-700">Aktifkan Variabel Tunjangan Jabatan</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-500">MANAGER</label>
+                            <input type="number" id="allow-Manager" value="2500000" class="w-full border border-slate-200 rounded p-1.5 font-mono text-xs font-bold" oninput="updateAllowanceValue('Manager', this.value)">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-500">SUPERINTENDENT</label>
+                            <input type="number" id="allow-Superintendent" value="1500000" class="w-full border border-slate-200 rounded p-1.5 font-mono text-xs font-bold" oninput="updateAllowanceValue('Superintendent', this.value)">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-500">SUPERVISOR</label>
+                            <input type="number" id="allow-Supervisor" value="1000000" class="w-full border border-slate-200 rounded p-1.5 font-mono text-xs font-bold" oninput="updateAllowanceValue('Supervisor', this.value)">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-500">GROUP LEADER</label>
+                            <input type="number" id="allow-Group-Leader" value="750000" class="w-full border border-slate-200 rounded p-1.5 font-mono text-xs font-bold" oninput="updateAllowanceValue('Group Leader', this.value)">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-500">STAFF</label>
+                            <input type="number" id="allow-Staff" value="300000" class="w-full border border-slate-200 rounded p-1.5 font-mono text-xs font-bold" oninput="updateAllowanceValue('Staff', this.value)">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-500">PELAKSANA</label>
+                            <input type="number" id="allow-Pelaksana" value="100000" class="w-full border border-slate-200 rounded p-1.5 font-mono text-xs font-bold" oninput="updateAllowanceValue('Pelaksana', this.value)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Budget & Matriks Merit -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Matriks Merit Appraisal -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4">
+                    <h3 class="font-bold text-navy-900 text-base flex items-center space-x-2">
+                        <span class="w-2.5 h-5 bg-amber-500 rounded-full"></span>
+                        <span>Matriks Kenaikan Merit (PA)</span>
+                    </h3>
+                    <div class="overflow-hidden border border-slate-200 rounded-lg">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                                <tr><th class="p-2">Rating PA</th><th class="p-2 text-center w-24">% Kenaikan</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                                <tr><td class="p-2">A (Istimewa)</td><td class="p-1"><input type="number" id="merit-a" value="10" step="0.5" class="w-full bg-slate-50 border border-slate-200 rounded p-1 font-mono text-center focus:outline-none" oninput="updateCalculationAndTables()"></td></tr>
+                                <tr><td class="p-2">B (Baik)</td><td class="p-1"><input type="number" id="merit-b" value="7" step="0.5" class="w-full bg-slate-50 border border-slate-200 rounded p-1 font-mono text-center focus:outline-none" oninput="updateCalculationAndTables()"></td></tr>
+                                <tr><td class="p-2">C (Cukup)</td><td class="p-1"><input type="number" id="merit-c" value="5" step="0.5" class="w-full bg-slate-50 border border-slate-200 rounded p-1 font-mono text-center focus:outline-none" oninput="updateCalculationAndTables()"></td></tr>
+                                <tr><td class="p-2">D (Kurang)</td><td class="p-1"><input type="number" id="merit-d" value="1" step="0.5" class="w-full bg-slate-50 border border-slate-200 rounded p-1 font-mono text-center focus:outline-none" oninput="updateCalculationAndTables()"></td></tr>
+                                <tr><td class="p-2">E (Buruk)</td><td class="p-1"><input type="number" id="merit-e" value="0" step="0.5" class="w-full bg-slate-50 border border-slate-200 rounded p-1 font-mono text-center focus:outline-none" oninput="updateCalculationAndTables()"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Budget & Scaling Controls -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-navy-900 text-base flex items-center space-x-2">
+                            <span class="w-2.5 h-5 bg-sky-500 rounded-full"></span>
+                            <span>Manajemen Budget & Scaling</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed mt-1">
+                            Sesuaikan total biaya kenaikan agar sesuai dengan pagu yang disetujui direksi.
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-slate-50 border border-slate-150 rounded-xl p-3">
+                            <label class="block text-[10px] text-slate-500 font-bold mb-1">FAKTOR SCALE BUDGET (%)</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="range" id="budget-factor-slider" min="50" max="150" value="87.5" step="0.5" class="flex-grow accent-sky-500 cursor-pointer" oninput="syncBudgetSliderToInput(this.value)">
+                                <input type="number" id="budget-factor-input" value="87.5" step="0.1" class="w-16 text-center font-mono text-xs font-bold bg-white border border-slate-300 rounded p-1" oninput="syncBudgetInputToSlider(this.value)">
+                                <span class="text-xs font-bold text-slate-500">%</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-500">Estimasi Kenaikan Kotor:</span><span class="font-mono font-semibold" id="bgt-gross-increase">Rp 0</span></div>
+                            <div class="flex justify-between border-t border-slate-100 pt-1.5"><span class="text-slate-500">After Adjustment (Net):</span><span class="font-mono font-black text-sky-600" id="bgt-net-increase">Rp 0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Gabungan Penyesuaian Gaji -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100">
+                    <h3 class="font-bold text-navy-900 text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check text-sky-500"></i>
+                        <span>Tabel Penyesuaian Terdistribusi (Multi-Variabel)</span>
+                    </h3>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-[10px] font-bold tracking-wider border-b border-slate-150 uppercase">
+                                <th class="p-3">Nama</th>
+                                <th class="p-3 text-right">Upah Pokok Baru</th>
+                                <th class="p-3 text-right">Kenaikan Pokok</th>
+                                <th class="p-3 text-right">Kenaikan Merit</th>
+                                <th class="p-3 text-right">Masa Kerja</th>
+                                <th class="p-3 text-right">Tunjangan Jabatan</th>
+                                <th class="p-3 text-right font-black text-sky-900 bg-sky-50/50">Total Kenaikan</th>
+                                <th class="p-3 text-right">Faktor Scale</th>
+                                <th class="p-3 text-right font-black text-emerald-900 bg-emerald-50/50">Upah Baru Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multi-table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+                            <!-- JS populated rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PAGE 4: RINGKASAN REKAPITULASI & LAPORAN CETAK -->
+        <!-- ============================================== -->
+        <section id="page-page4" class="page-section hidden space-y-6">
+            <!-- Widgets KPIs Rekap -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-bold block">TOTAL STAF</span>
+                        <span class="text-2xl font-black font-mono text-navy-950" id="rep-kpi-staff">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-violet-100 text-violet-600 rounded-xl flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-bold block">PENGELUARAN BULANAN</span>
+                        <span class="text-xl font-black font-mono text-navy-950" id="rep-kpi-monthly">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-money-bill-trend-up"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-bold block">TOTAL PENAMBAHAN</span>
+                        <span class="text-xl font-black font-mono text-emerald-600" id="rep-kpi-increase">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-md flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-percent"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-bold block">RATA-RATA % NAIK</span>
+                        <span class="text-2xl font-black font-mono text-amber-600" id="rep-kpi-avg">0.00%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Filter Cetak & Ekspor -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 no-print">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-bold text-navy-900">Opsi Tampilan & Export Dokumen</h3>
+                        <p class="text-xs text-slate-500">Filter rekap variabel, simpan kemajuan Anda, atau ekspor lembar penyesuaian payroll.</p>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                        <!-- Dropdown Filter Variabel Tampilan -->
+                        <select id="report-view-filter" class="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-xs font-bold text-navy-950 focus:outline-none focus:ring-1 focus:ring-sky-500" onchange="switchReportView(this.value)">
+                            <option value="all">Tampilkan Semua Variabel</option>
+                            <option value="base">Hanya Kenaikan Pokok</option>
+                            <option value="merit">Hanya Kenaikan Merit</option>
+                            <option value="tenure">Hanya Kenaikan Masa Kerja</option>
+                        </select>
+                        
+                        <button onclick="saveAllAppState(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Simpan Laporan</span>
+                        </button>
+
+                        <button onclick="exportToCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>Export CSV</span>
+                        </button>
+                        
+                        <button onclick="window.print()" class="bg-navy-900 hover:bg-navy-850 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition-all flex items-center space-x-1.5">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak PDF</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Visual Print Lembar Laporan Final -->
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-6">
+                <!-- Kop Surat / Header Laporan Resmi -->
+                <div class="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-navy-950 tracking-wide uppercase">LAPORAN PENYESUAIAN UPAH TAHUNAN</h2>
+                        <p class="text-xs text-slate-500 mt-1 font-mono">DOKUMEN RESMI INTERNAL &bull; TAHUN REKONSILIASI 2025</p>
+                    </div>
+                    <div class="text-left sm:text-right text-xs">
+                        <p class="font-bold">Tanggal Cetak: <span id="print-date">27 Juni 2026</span></p>
+                        <p class="text-slate-500">Disetujui Oleh: Dewan Direksi & Corporate HR</p>
+                    </div>
+                </div>
+
+                <!-- Rekap Tabel Hasil Final -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-300">
+                                <th class="p-3">ID</th>
+                                <th class="p-3">Nama Lengkap</th>
+                                <th class="p-3">Jabatan</th>
+                                <th class="p-3 text-right">Upah Lama</th>
+                                <th class="p-3 text-right font-semibold" id="tbl-col-dynamic-head-1">Total Kenaikan Pokok</th>
+                                <th class="p-3 text-right font-semibold" id="tbl-col-dynamic-head-2">Total Kenaikan Gabungan</th>
+                                <th class="p-3 text-right font-bold text-navy-950">Upah Baru Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="final-report-table-body" class="divide-y divide-slate-100 font-medium text-slate-700">
+                            <!-- JS populated rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tanda Tangan Persetujuan -->
+                <div class="pt-12 grid grid-cols-2 gap-8 text-center text-xs">
+                    <div class="space-y-16">
+                        <p class="font-bold">Dipersiapkan Oleh,</p>
+                        <div class="border-t border-slate-400 w-48 mx-auto pt-2">
+                            <p class="font-bold">Head of HR Department</p>
+                            <p class="text-[10px] text-slate-500">Corporate Strategic HR</p>
+                        </div>
+                    </div>
+                    <div class="space-y-16">
+                        <p class="font-bold">Disetujui & Disahkan Oleh,</p>
+                        <div class="border-t border-slate-400 w-48 mx-auto pt-2">
+                            <p class="font-bold">Direktur Keuangan & Operasional</p>
+                            <p class="text-[10px] text-slate-500">Board of Directors</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-6 text-center text-xs text-slate-400 no-print">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-semibold text-slate-500">Salary Review & Wage Planning Platform &copy; 2025 - 2026</p>
+            <p class="mt-1 font-mono text-[10px]">v3.2 stable release &bull; Built in compliance with PP No. 49/2025 & Permenaker No. 16/2024</p>
+        </div>
+    </footer>
+
+    <!-- ============================================== -->
+    <!-- MODAL: ADD / EDIT EMPLOYEE -->
+    <!-- ============================================== -->
+    <div id="employee-modal" class="fixed inset-0 z-50 overflow-y-auto hidden flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+            <!-- Modal Header -->
+            <div class="bg-navy-900 text-white p-5 flex justify-between items-center">
+                <h3 class="text-base font-bold flex items-center space-x-2" id="modal-title">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span>Tambah Data Karyawan</span>
+                </h3>
+                <button onclick="closeEmployeeModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Form -->
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="modal-emp-index" value="">
+                
+                <div>
+                    <label class="block text-xs text-slate-500 font-bold mb-1">ID KARYAWAN</label>
+                    <input type="text" id="modal-emp-id" placeholder="EMPXXX" class="w-full border border-slate-300 rounded-lg p-2.5 font-mono text-xs focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-500 font-bold mb-1">NAMA KARYAWAN</label>
+                    <input type="text" id="modal-emp-name" placeholder="Nama Lengkap" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-500 font-bold mb-1">JABATAN / LEVEL</label>
+                        <select id="modal-emp-level" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                            <option value="Manager">Manager</option>
+                            <option value="Superintendent">Superintendent</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Group Leader">Group Leader</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Pelaksana">Pelaksana</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 font-bold mb-1">PENILAIAN (PA)</label>
+                        <select id="modal-emp-pa" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                            <option value="A">A (Istimewa)</option>
+                            <option value="B">B (Baik)</option>
+                            <option value="C">C (Cukup)</option>
+                            <option value="D">D (Kurang)</option>
+                            <option value="E">E (Buruk)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-500 font-bold mb-1">UPAH LAMA (IDR)</label>
+                        <input type="number" id="modal-emp-salary" value="5000000" class="w-full border border-slate-300 rounded-lg p-2.5 font-mono text-xs focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 font-bold mb-1">MASA KERJA (TAHUN)</label>
+                        <input type="number" id="modal-emp-tenure" value="3" class="w-full border border-slate-300 rounded-lg p-2.5 font-mono text-xs focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Actions -->
+            <div class="bg-slate-50 p-5 border-t border-slate-150 flex justify-end space-x-2">
+                <button onclick="closeEmployeeModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold transition-all">Batal</button>
+                <button onclick="saveEmployeeFromModal()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================== -->
+    <!-- CORE APPLICATION JAVASCRIPT LOGIC -->
+    <!-- ============================================== -->
+    <script>
+        // CONSTANTS & RULES ACCORDING TO THE PPT
+        const getUMPValue = () => parseFloat(document.getElementById('ump-value-input').value) || 0;
+        
+        const REGRESSION_URL = 4725479; // slide 40 URL
+        const REGRESSION_UTL = 35000000; // slide 40 UTL
+        
+        // PENYEMPURNAAN 3: LET ALLOWANCE_MATRIX (Agar dapat diubah manual)
+        let ALLOWANCE_MATRIX = {
+            'Manager': 2500000,
+            'Superintendent': 1500000,
+            'Supervisor': 1000000,
+            'Group Leader': 750000,
+            'Staff': 300000,
+            'Pelaksana': 100000
+        };
+
+        // CORE APPLICATION STATE
+        let activePage = 'page1';
+        let baseSalaryMethod = 'flat'; // 'flat' or 'sundulan'
+        let employeeSearchQuery = '';
+        let activeReportView = 'all'; // 'all', 'base', 'merit', 'tenure'
+        
+        // INITIAL 25 DATASETS GENERATED ACCORDING TO SLIDE GUIDELINES (AS BACKUP)
+        const SAMPLE_EMPLOYEES_DATA = [
+            { id: 'EMP001', name: 'Ahmad Yani', level: 'Manager', salary: 18500000, pa: 'B', tenure: 10, customBasePercent: null },
+            { id: 'EMP002', name: 'Siti Aminah', level: 'Supervisor', salary: 12000000, pa: 'A', tenure: 7, customBasePercent: null },
+            { id: 'EMP003', name: 'Budi Santoso', level: 'Superintendent', salary: 15500000, pa: 'B', tenure: 8, customBasePercent: null },
+            { id: 'EMP004', name: 'Dewi Lestari', level: 'Staff', salary: 6200000, pa: 'A', tenure: 3, customBasePercent: null },
+            { id: 'EMP005', name: 'Eko Prasetyo', level: 'Pelaksana', salary: 4800000, pa: 'C', tenure: 4, customBasePercent: null },
+            { id: 'EMP006', name: 'Zulfikar', level: 'Pelaksana', salary: 4750000, pa: 'C', tenure: 1, customBasePercent: null },
+            { id: 'EMP007', name: 'Rina Nose', level: 'Staff', salary: 5800000, pa: 'B', tenure: 2, customBasePercent: null },
+            { id: 'EMP008', name: 'Doni Darmawan', level: 'Pelaksana', salary: 4750000, pa: 'D', tenure: 1, customBasePercent: null },
+            { id: 'EMP009', name: 'Faisal Basri', level: 'Manager', salary: 28000000, pa: 'A', tenure: 12, customBasePercent: null },
+            { id: 'EMP010', name: 'Hani Sofia', level: 'Supervisor', salary: 11000000, pa: 'B', tenure: 6, customBasePercent: null },
+            { id: 'EMP011', name: 'Gita Wirjawan', level: 'Superintendent', salary: 16000000, pa: 'A', tenure: 9, customBasePercent: null },
+            { id: 'EMP012', name: 'Joko Anwar', level: 'Group Leader', salary: 8500000, pa: 'C', tenure: 5, customBasePercent: null },
+            { id: 'EMP013', name: 'Kartika Sari', level: 'Staff', salary: 6000000, pa: 'B', tenure: 3, customBasePercent: null },
+            { id: 'EMP014', name: 'Lukman Hakim', level: 'Pelaksana', salary: 4900000, pa: 'B', tenure: 2, customBasePercent: null },
+            { id: 'EMP015', name: 'Megaawati', level: 'Staff', salary: 5900000, pa: 'C', tenure: 4, customBasePercent: null },
+            { id: 'EMP016', name: 'Nadiem Makarim', level: 'Group Leader', salary: 9000000, pa: 'A', tenure: 5, customBasePercent: null },
+            { id: 'EMP017', name: 'Oky Pratama', level: 'Pelaksana', salary: 4780000, pa: 'C', tenure: 2, customBasePercent: null },
+            { id: 'EMP018', name: 'Prabowo Subianto', level: 'Manager', salary: 35000000, pa: 'B', tenure: 15, customBasePercent: null },
+            { id: 'EMP019', name: 'Qosim Nurseha', level: 'Staff', salary: 5200000, pa: 'B', tenure: 1, customBasePercent: null },
+            { id: 'EMP020', name: 'Rendra Karno', level: 'Pelaksana', salary: 4850000, pa: 'D', tenure: 3, customBasePercent: null },
+            { id: 'EMP021', name: 'Susilo Bambang', level: 'Group Leader', salary: 8200000, pa: 'C', tenure: 6, customBasePercent: null },
+            { id: 'EMP022', name: 'Tri Risma', level: 'Supervisor', salary: 10500000, pa: 'A', tenure: 7, customBasePercent: null },
+            { id: 'EMP023', name: 'Utut Adianto', level: 'Pelaksana', salary: 4725479, pa: 'E', tenure: 2, customBasePercent: null },
+            { id: 'EMP024', name: 'Valerie Thomas', level: 'Staff', salary: 6500000, pa: 'B', tenure: 3, customBasePercent: null },
+            { id: 'EMP025', name: 'Wira Wirawan', level: 'Pelaksana', salary: 4950000, pa: 'C', tenure: 1, customBasePercent: null }
+        ];
+
+        const ORIGINAL_EMPLOYEES_BACKUP = JSON.stringify(SAMPLE_EMPLOYEES_DATA);
+        
+        // Active employee array (starts empty unless loaded or retrieved from storage)
+        let employees = [];
+
+        // PASSWORD SECURITY CHECKS & SESSION MANAGEMENT
+        function getYearlyPassword() {
+            const currentYear = new Date().getFullYear();
+            return `payrev-${currentYear}`;
+        }
+
+        function checkPassword() {
+            const correctPassword = getYearlyPassword();
+            const entered = document.getElementById('login-password-input').value;
+            
+            if (entered === correctPassword) {
+                // Hembuskan akses ke dashboard (hanya aktif di memori halaman saat ini)
+                document.getElementById('login-overlay').classList.add('hidden');
+                showToast('Akses Disetujui. Selamat Bekerja!', 'success');
+            } else {
+                showToast('Password tidak valid untuk periode berjalan. Silakan coba lagi!', 'error');
+            }
+        }
+
+        function checkExistingSession() {
+            const requiredToken = getYearlyPassword();
+            // Set dynamic text helper inside the card
+            const tokenHint = document.getElementById('token-year-hint');
+            if (tokenHint) {
+                tokenHint.textContent = requiredToken;
+            }
+            // Selalu paksa login overlay muncul pada pemuatan pertama (tanpa sessionStorage)
+            const loginOverlay = document.getElementById('login-overlay');
+            if (loginOverlay) {
+                loginOverlay.classList.remove('hidden');
+            }
+        }
+
+        window.onload = function() {
+            // First run auth verification check (Always opens login overlay on load)
+            checkExistingSession();
+
+            // Load saved employees (or keep as [] if not exist)
+            const savedData = localStorage.getItem('salary_reviewer_employees');
+            if (savedData) {
+                try { 
+                    employees = JSON.parse(savedData); 
+                } catch(e) {
+                    employees = [];
+                }
+            } else {
+                employees = []; // Dimulai dengan kosong
+            }
+            
+            // Restore persistent page configurations
+            const savedConfig = localStorage.getItem('salary_reviewer_config');
+            if (savedConfig) {
+                try {
+                    const cfg = JSON.parse(savedConfig);
+                    if (cfg.appYear) document.getElementById('app-year-input').value = cfg.appYear;
+                    if (cfg.umpYear) document.getElementById('ump-year-input').value = cfg.umpYear;
+                    if (cfg.umpValue) document.getElementById('ump-value-input').value = cfg.umpValue;
+                    if (cfg.baseMethod) baseSalaryMethod = cfg.baseMethod;
+                    if (cfg.flatPercent) document.getElementById('flat-percent-val').value = cfg.flatPercent;
+                    if (cfg.sundulanP) document.getElementById('sundulan-p').value = cfg.sundulanP;
+                    if (cfg.sundulanQ) document.getElementById('sundulan-q').value = cfg.sundulanQ;
+                    if (cfg.tenureVal) document.getElementById('tenure-manual-val').value = cfg.tenureVal;
+                    if (cfg.allowanceCheck !== undefined) document.getElementById('var-allowance-check').checked = cfg.allowanceCheck;
+                    
+                    if (cfg.allowances) {
+                        ALLOWANCE_MATRIX = cfg.allowances;
+                        for (let key in ALLOWANCE_MATRIX) {
+                            const inputEl = document.getElementById(`allow-${key.replace(' ', '-')}`);
+                            if (inputEl) inputEl.value = ALLOWANCE_MATRIX[key];
+                        }
+                    }
+
+                    if (cfg.merits) {
+                        document.getElementById('merit-a').value = cfg.merits.a || 10;
+                        document.getElementById('merit-b').value = cfg.merits.b || 7;
+                        document.getElementById('merit-c').value = cfg.merits.c || 5;
+                        document.getElementById('merit-d').value = cfg.merits.d || 1;
+                        document.getElementById('merit-e').value = cfg.merits.e || 0;
+                    }
+
+                    if (cfg.budgetFactor) {
+                        document.getElementById('budget-factor-input').value = cfg.budgetFactor;
+                        document.getElementById('budget-factor-slider').value = cfg.budgetFactor;
+                    }
+
+                    if (cfg.checks) {
+                        document.getElementById('var-base-check').checked = cfg.checks.base !== undefined ? cfg.checks.base : true;
+                        document.getElementById('var-merit-check').checked = cfg.checks.merit !== undefined ? cfg.checks.merit : true;
+                        document.getElementById('var-tenure-check').checked = cfg.checks.tenure !== undefined ? cfg.checks.tenure : true;
+                    }
+                } catch(err) {
+                    console.error("Gagal merestorasi konfigurasi tersemat.", err);
+                }
+            }
+
+            // Sync layout elements & toggle styles matching restored state
+            setBaseMethod(baseSalaryMethod);
+            
+            const dateSpan = document.getElementById('print-date');
+            if (dateSpan) {
+                const opt = { year: 'numeric', month: 'long', day: 'numeric' };
+                dateSpan.textContent = new Date().toLocaleDateString('id-ID', opt);
+            }
+
+            runSimKalkulator();
+            updateCalculationAndTables();
+        }
+
+        // EXPLICIT SAVE STATE TO LOCAL STORAGE (REQ 1)
+        function saveAllAppState(showNotify = false) {
+            // 1. Save employee array
+            localStorage.setItem('salary_reviewer_employees', JSON.stringify(employees));
+
+            // 2. Build configuration object
+            const configObj = {
+                appYear: document.getElementById('app-year-input').value,
+                umpYear: document.getElementById('ump-year-input').value,
+                umpValue: document.getElementById('ump-value-input').value,
+                baseMethod: baseSalaryMethod,
+                flatPercent: document.getElementById('flat-percent-val').value,
+                sundulanP: document.getElementById('sundulan-p').value,
+                sundulanQ: document.getElementById('sundulan-q').value,
+                tenureVal: document.getElementById('tenure-manual-val').value,
+                allowanceCheck: document.getElementById('var-allowance-check').checked,
+                allowances: ALLOWANCE_MATRIX,
+                merits: {
+                    a: document.getElementById('merit-a').value,
+                    b: document.getElementById('merit-b').value,
+                    c: document.getElementById('merit-c').value,
+                    d: document.getElementById('merit-d').value,
+                    e: document.getElementById('merit-e').value,
+                },
+                budgetFactor: document.getElementById('budget-factor-input').value,
+                checks: {
+                    base: document.getElementById('var-base-check').checked,
+                    merit: document.getElementById('var-merit-check').checked,
+                    tenure: document.getElementById('var-tenure-check').checked,
+                }
+            };
+
+            // 3. Save configuration object
+            localStorage.setItem('salary_reviewer_config', JSON.stringify(configObj));
+
+            if (showNotify) {
+                showToast('Seluruh data, perubahan gaji, dan parameter berhasil disimpan ke Local Storage!', 'success');
+            }
+        }
+
+        function switchPage(pageId) {
+            activePage = pageId;
+            document.querySelectorAll('.page-section').forEach(section => section.classList.add('hidden'));
+            const targetSection = document.getElementById(`page-${pageId}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 text-slate-300 hover:bg-navy-900 hover:text-white";
+            });
+            const activeTab = document.getElementById(`tab-${pageId}`);
+            if (activeTab) activeTab.className = "tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 bg-navy-800 text-white shadow-inner";
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bgClass = 'bg-slate-900 border-slate-800', iconClass = 'fa-circle-info text-sky-400';
+            if (type === 'success') { bgClass = 'bg-emerald-900 border-emerald-800'; iconClass = 'fa-circle-check text-emerald-400'; }
+            else if (type === 'warning') { bgClass = 'bg-amber-900 border-amber-800'; iconClass = 'fa-triangle-exclamation text-amber-400'; }
+            else if (type === 'error') { bgClass = 'bg-rose-950 border-rose-900'; iconClass = 'fa-circle-xmark text-rose-400'; }
+            toast.className = `p-4 rounded-xl border text-white text-xs font-semibold flex items-center space-x-3 shadow-2xl transition-all duration-300 transform translate-x-12 opacity-0 ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-base shrink-0"></i><span class="flex-grow">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-x-12', 'opacity-0'), 10);
+            setTimeout(() => { toast.classList.add('translate-x-12', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        function formatIDR(value) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+        }
+
+        function runSimKalkulator() {
+            const inflasi = parseFloat(document.getElementById('sim-inflasi').value) || 0, pe = parseFloat(document.getElementById('sim-pe').value) || 0, alpha = parseFloat(document.getElementById('sim-alpha').value) || 0.5, upah = parseFloat(document.getElementById('sim-upah').value) || 0;
+            const kenaikanPct = inflasi + (alpha * pe), nominalKenaikan = (kenaikanPct / 100) * upah, upahBaru = upah + nominalKenaikan;
+            document.getElementById('sim-res-pct').textContent = `${kenaikanPct.toFixed(2)}%`;
+            document.getElementById('sim-res-nom').textContent = formatIDR(nominalKenaikan);
+            document.getElementById('sim-res-baru').textContent = formatIDR(upahBaru);
+        }
+
+        // Regression math function
+        function calcRegressionSundulan(oldSalary, url, utl, p_pct, q_pct) {
+            const p = p_pct / 100, q = q_pct / 100, A = (p - q) / (url - utl), C = p - (A * url), y_pct = (A * oldSalary) + C;
+            return Math.max(q, Math.min(p, y_pct)) * 100;
+        }
+
+        function setBaseMethod(method) {
+            baseSalaryMethod = method;
+            document.getElementById('flat-panel').classList.toggle('hidden', method !== 'flat');
+            document.getElementById('sundulan-panel').classList.toggle('hidden', method !== 'sundulan');
+            
+            // Adjust active state buttons visually
+            const flatBtn = document.getElementById('btn-method-flat');
+            const sundulanBtn = document.getElementById('btn-method-sundulan');
+            if (method === 'flat') {
+                flatBtn.className = "flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-2 bg-white text-navy-900 shadow-sm";
+                sundulanBtn.className = "flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-2 text-slate-500 hover:text-navy-900";
+            } else {
+                flatBtn.className = "flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-2 text-slate-500 hover:text-navy-900";
+                sundulanBtn.className = "flex-1 lg:flex-none px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-2 bg-white text-navy-900 shadow-sm";
+            }
+            updateCalculationAndTables();
+        }
+
+        // Update allowance values dynamically
+        function updateAllowanceValue(level, value) {
+            ALLOWANCE_MATRIX[level] = parseFloat(value) || 0;
+            updateCalculationAndTables();
+        }
+
+        function updateCalculationAndTables() {
+            const checkedBase = document.getElementById('var-base-check').checked, checkedMerit = document.getElementById('var-merit-check').checked, checkedTenure = document.getElementById('var-tenure-check').checked, checkedAllowance = document.getElementById('var-allowance-check').checked;
+            const scalingFactor = parseFloat(document.getElementById('budget-factor-input').value) || 100, scaleMultiplier = scalingFactor / 100;
+            const meritMap = { 'A': parseFloat(document.getElementById('merit-a').value) || 0, 'B': parseFloat(document.getElementById('merit-b').value) || 0, 'C': parseFloat(document.getElementById('merit-c').value) || 0, 'D': parseFloat(document.getElementById('merit-d').value) || 0, 'E': parseFloat(document.getElementById('merit-e').value) || 0 };
+            const flatPercent = parseFloat(document.getElementById('flat-percent-val').value) || 0, sundulanP = parseFloat(document.getElementById('sundulan-p').value) || 0, sundulanQ = parseFloat(document.getElementById('sundulan-q').value) || 0;
+
+            const tenureValuePerYear = parseFloat(document.getElementById('tenure-manual-val').value) || 0;
+            const currentUMP = getUMPValue();
+
+            let totalOldBaseSum = 0, totalGrossIncreaseSum = 0, totalNetIncreaseSum = 0, hasViolation = false;
+
+            employees.forEach(emp => {
+                totalOldBaseSum += emp.salary;
+                let basePct = emp.customBasePercent !== null ? emp.customBasePercent : (baseSalaryMethod === 'flat' ? flatPercent : calcRegressionSundulan(emp.salary, REGRESSION_URL, REGRESSION_UTL, sundulanP, sundulanQ));
+                emp.calcBasePct = basePct;
+                emp.calcBaseNom = (basePct / 100) * emp.salary;
+                emp.calcBaseNew = emp.salary + emp.calcBaseNom;
+                
+                // CEK VIOLASI TERHADAP UMP DINAMIS
+                if (emp.calcBaseNew < currentUMP) hasViolation = true;
+
+                emp.calcMeritNom = ((meritMap[emp.pa] || 0) / 100) * emp.salary;
+                emp.calcTenureNom = emp.tenure >= 1 ? (tenureValuePerYear * 0.5 * emp.tenure) : 0;
+                emp.calcAllowanceNom = ALLOWANCE_MATRIX[emp.level] || 0;
+
+                let grossInc = 0;
+                if (checkedBase) grossInc += emp.calcBaseNom;
+                if (checkedMerit) grossInc += emp.calcMeritNom;
+                if (checkedTenure) grossInc += emp.calcTenureNom;
+                if (checkedAllowance) grossInc += emp.calcAllowanceNom;
+                
+                emp.calcGrossInc = grossInc;
+                totalGrossIncreaseSum += grossInc;
+                emp.calcNetInc = grossInc * scaleMultiplier;
+                totalNetIncreaseSum += emp.calcNetInc;
+                emp.calcFinalSalary = emp.salary + emp.calcNetInc;
+            });
+
+            document.getElementById('bgt-gross-increase').textContent = formatIDR(totalGrossIncreaseSum);
+            document.getElementById('bgt-net-increase').textContent = formatIDR(totalNetIncreaseSum);
+            document.getElementById('rep-kpi-staff').textContent = employees.length;
+            document.getElementById('topbar-total-emp').textContent = `${employees.length} Karyawan`;
+            document.getElementById('rep-kpi-monthly').textContent = formatIDR(totalOldBaseSum);
+            document.getElementById('rep-kpi-increase').textContent = formatIDR(totalNetIncreaseSum);
+            document.getElementById('rep-kpi-avg').textContent = `${(totalOldBaseSum > 0 ? (totalNetIncreaseSum / totalOldBaseSum) * 100 : 0).toFixed(2)}%`;
+            document.getElementById('ump-alert-container').classList.toggle('hidden', !hasViolation);
+
+            // Save automatically behind the scenes (silent save)
+            saveAllAppState(false);
+            
+            renderPage2Table(); renderPage3Table(); renderPage4Table();
+        }
+
+        function renderPage2Table() {
+            const currentUMP = getUMPValue();
+            const tbody = document.getElementById('emp-table-body'); tbody.innerHTML = '';
+            const filtered = employees.filter(emp => emp.name.toLowerCase().includes(employeeSearchQuery.toLowerCase()) || emp.id.toLowerCase().includes(employeeSearchQuery.toLowerCase()));
+            filtered.forEach((emp, index) => {
+                const originalIndex = employees.findIndex(e => e.id === emp.id), isViolated = emp.calcBaseNew < currentUMP;
+                tbody.innerHTML += `
+                    <tr class="transition-colors border-b border-slate-100 ${isViolated ? 'bg-red-50/50' : 'hover:bg-slate-50/70'}">
+                        <td class="p-4 font-mono font-bold text-slate-500 text-center">${emp.id}</td>
+                        <td class="p-4"><div class="font-extrabold text-navy-950">${emp.name}</div><div class="text-[10px] text-slate-400">Tenure: ${emp.tenure} Thn</div></td>
+                        <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy-100 text-navy-800">${emp.level}</span></td>
+                        <td class="p-4 text-right font-mono font-semibold text-slate-700">${formatIDR(emp.salary)}</td>
+                        <td class="p-4 text-center"><input type="number" step="0.1" value="${emp.calcBasePct.toFixed(2)}" class="w-16 border rounded p-1 text-center font-mono text-xs" onchange="overrideBasePercent(${originalIndex}, this.value)"> %</td>
+                        <td class="p-4 text-right font-mono text-slate-600">${formatIDR(emp.calcBaseNom)}</td>
+                        <td class="p-4 text-right"><span class="font-mono font-bold ${isViolated ? 'text-red-600' : 'text-slate-800'}">${formatIDR(emp.calcBaseNew)}</span></td>
+                        <td class="p-4 text-center"><button onclick="openEditEmployeeModal(${originalIndex})" class="text-sky-600 mr-2"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteEmployee(${originalIndex})" class="text-rose-600"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+            });
+        }
+
+        function renderPage3Table() {
+            const tbody = document.getElementById('multi-table-body'); tbody.innerHTML = '';
+            employees.forEach(emp => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
+                        <td class="p-3"><div class="font-extrabold text-navy-950">${emp.name}</div><div class="text-[9px] text-slate-400">${emp.level} &bull; Rating ${emp.pa}</div></td>
+                        <td class="p-3 text-right font-mono text-xs">${formatIDR(emp.calcBaseNew)}</td>
+                        <td class="p-3 text-right font-mono text-xs">${formatIDR(emp.calcBaseNom)}</td>
+                        <td class="p-3 text-right font-mono text-xs">${formatIDR(emp.calcMeritNom)}</td>
+                        <td class="p-3 text-right font-mono text-xs text-indigo-600 font-bold">${formatIDR(emp.calcTenureNom)}</td>
+                        <td class="p-3 text-right font-mono text-xs text-emerald-600 font-bold">${formatIDR(emp.calcAllowanceNom)}</td>
+                        <td class="p-3 text-right font-mono text-xs font-bold text-sky-700 bg-sky-50/20">${formatIDR(emp.calcGrossInc)}</td>
+                        <td class="p-3 text-right font-mono text-[10px] text-slate-500">${document.getElementById('budget-factor-input').value}%</td>
+                        <td class="p-3 text-right font-mono text-xs font-extrabold text-emerald-700 bg-emerald-50/30">${formatIDR(emp.calcFinalSalary)}</td>
+                    </tr>`;
+            });
+        }
+
+        function renderPage4Table() {
+            const tbody = document.getElementById('final-report-table-body'); tbody.innerHTML = '';
+            employees.forEach(emp => {
+                let v1 = formatIDR(emp.calcBaseNom), v2 = formatIDR(emp.calcNetInc);
+                if (activeReportView === 'base') { v1 = formatIDR(emp.salary); v2 = `${emp.calcBasePct.toFixed(2)}%`; }
+                else if (activeReportView === 'merit') { v1 = `PA: ${emp.pa}`; v2 = formatIDR(emp.calcMeritNom); }
+                else if (activeReportView === 'tenure') { v1 = `${emp.tenure} Thn`; v2 = formatIDR(emp.calcTenureNom); }
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50/50">
+                        <td class="p-3 font-mono font-bold text-slate-400">${emp.id}</td>
+                        <td class="p-3 font-extrabold text-navy-950">${emp.name}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${emp.level}</span></td>
+                        <td class="p-3 text-right font-mono text-xs">${formatIDR(emp.salary)}</td>
+                        <td class="p-3 text-right font-mono text-xs">${v1}</td>
+                        <td class="p-3 text-right font-mono text-xs text-sky-700">${v2}</td>
+                        <td class="p-3 text-right font-mono text-xs font-extrabold text-emerald-800 bg-emerald-50/10">${formatIDR(emp.calcFinalSalary)}</td>
+                    </tr>`;
+            });
+        }
+
+        function overrideBasePercent(index, value) { employees[index].customBasePercent = parseFloat(value); updateCalculationAndTables(); }
+        function filterEmployeeTable() { employeeSearchQuery = document.getElementById('emp-search').value; renderPage2Table(); }
+        function syncBudgetSliderToInput(v) { document.getElementById('budget-factor-input').value = v; updateCalculationAndTables(); }
+        function syncBudgetInputToSlider(v) { if (v >= 10 && v <= 300) { document.getElementById('budget-factor-slider').value = v; updateCalculationAndTables(); } }
+        
+        function topUpAllToUMP() { 
+            const currentUMP = getUMPValue();
+            employees.forEach(emp => { 
+                if (emp.calcBaseNew < currentUMP) emp.customBasePercent = ((currentUMP - emp.salary) / emp.salary) * 100; 
+            }); 
+            updateCalculationAndTables(); 
+            showToast('Semua upah yang di bawah batas minimum telah dinaikkan ke UMP acuan.', 'success');
+        }
+
+        // FITUR SAMPLE (HANYA MUNCUL BILA DIMINTA)
+        function loadSampleData() {
+            employees = JSON.parse(ORIGINAL_EMPLOYEES_BACKUP);
+            updateCalculationAndTables();
+            showToast('Akses Data Sample berhasil dimuat ke dalam tabel!', 'success');
+        }
+
+        function switchReportView(v) { activeReportView = v; renderPage4Table(); }
+        function openAddEmployeeModal() { document.getElementById('modal-emp-index').value = ""; document.getElementById('modal-emp-id').value = `EMP0${employees.length + 1}`; document.getElementById('employee-modal').classList.remove('hidden'); }
+        function openEditEmployeeModal(i) { const emp = employees[i]; document.getElementById('modal-emp-index').value = i; document.getElementById('modal-emp-id').value = emp.id; document.getElementById('modal-emp-name').value = emp.name; document.getElementById('modal-emp-level').value = emp.level; document.getElementById('modal-emp-pa').value = emp.pa; document.getElementById('modal-emp-salary').value = emp.salary; document.getElementById('modal-emp-tenure').value = emp.tenure; document.getElementById('employee-modal').classList.remove('hidden'); }
+        function closeEmployeeModal() { document.getElementById('employee-modal').classList.add('hidden'); }
+        function saveEmployeeFromModal() {
+            const idx = document.getElementById('modal-emp-index').value, item = { id: document.getElementById('modal-emp-id').value, name: document.getElementById('modal-emp-name').value, level: document.getElementById('modal-emp-level').value, pa: document.getElementById('modal-emp-pa').value, salary: parseFloat(document.getElementById('modal-emp-salary').value) || 0, tenure: parseInt(document.getElementById('modal-emp-tenure').value) || 0, customBasePercent: idx !== "" ? employees[idx].customBasePercent : null };
+            if (idx === "") employees.push(item); else employees[idx] = item;
+            closeEmployeeModal(); updateCalculationAndTables();
+            showToast('Data karyawan berhasil diubah.', 'success');
+        }
+        function deleteEmployee(i) { employees.splice(i, 1); updateCalculationAndTables(); showToast('Karyawan berhasil dihapus.', 'warning'); }
+        
+        // FITUR RESET DATA (MENGHAPUS TAMPILAN DATA ACTIVE / MENJADI KOSONG)
+        function resetEmployeeData() { 
+            employees = []; // Kosongkan tampilan data aktif
+            localStorage.removeItem('salary_reviewer_employees'); 
+            updateCalculationAndTables(); 
+            showToast('Tampilan data karyawan telah dikosongkan. Data sample tidak hilang tetapi disembunyikan.', 'warning'); 
+        }
+        
+        function exportToCSV() { let csv = "ID,Nama,Level,Upah Lama,Gaji Baru\n"; employees.forEach(e => csv += `${e.id},${e.name},${e.level},${e.salary},${e.calcFinalSalary}\n`); const link = document.createElement("a"); link.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv); link.download = 'Salary_Review.csv'; link.click(); }
+    </script>
+</body>
+</html>
